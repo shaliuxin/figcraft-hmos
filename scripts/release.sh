@@ -53,7 +53,7 @@ fork rev 6d518fc；winit fork rev a517b38；craft-libs rev ea9407b）移植到�
 经 C++ N-API 桥接到 ArkTS UI，wgpu GLES 直接绘制，手机 / 平板 / PC 通用。
 
 - versionName: ${VER}
-- versionCode: 1801
+- versionCode: 1900
 - bundleName: \`io.github.shaliuxin.figcraft.hmos\`
 - 架构: arm64-v8a + x86_64
 - 文件: \`${APP}-${VER}-unsigned.hap\`
