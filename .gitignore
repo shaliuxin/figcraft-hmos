@@ -52,3 +52,10 @@ upstream/plugins/target/
 # IDE / editor
 .vscode/
 *.swp
+
+# Upgrade scratch / verification artifacts (downloaded tarball, tree manifest, extract dir)
+/_tree_*.json
+/_up*.tar.gz
+/_up*_extract/
+# Cargo.lock backups (version-suffixed, not matched by *.bak)
+Cargo.lock.bak.*
