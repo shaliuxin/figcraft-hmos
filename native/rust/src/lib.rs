@@ -392,6 +392,11 @@ fn worker(config: Config, rx: mpsc::Receiver<Message>) {
     let started = Instant::now();
     let mut events = Vec::new();
     let mut input = input::State::default();
+    // Close guard: a teardown request with an unsaved document in front switches to the
+    // editor's own Save / Don't Save / Cancel question instead of a silent teardown;
+    // `close_pending` remembers the host asked to quit, and the host is only notified to
+    // terminate once the question resolved and no document is left.
+    let mut close_pending = false;
 
     loop {
         let wait = deadline.map(|d| d.saturating_duration_since(Instant::now()));
@@ -488,7 +493,22 @@ fn worker(config: Config, rx: mpsc::Receiver<Message>) {
                         // A teardown request (system back button or egui's Close): let the host
                         // decide whether to keep the document (unsaved changes) or tear down.
                         bridge::resume();
-                        bridge::notify(0, "close", "", &[]);
+                        // Close guard: a dirty document gets the editor's unsaved-changes
+                        // question (the same one the File menu raises) instead of a silent
+                        // teardown; closeGuard already intercepted the window close, so the
+                        // window stays up while the question shows (resume keeps frames).
+                        let dirty = fig
+                            .session
+                            .docs
+                            .iter()
+                            .any(|d| d.is_dirty() && d.branch_of.is_none());
+                        if let (true, Ok(ds)) = (dirty, fig.session.ds()) {
+                            fig.ui.close_tab =
+                                Some(figcraft_ui_egui::windows::TabClose::Ask(ds.uid));
+                            close_pending = true;
+                        } else {
+                            bridge::notify(0, "close", "", &[]);
+                        }
                         deadline = None;
                     }
                     Message::Frame => {
@@ -551,6 +571,15 @@ fn worker(config: Config, rx: mpsc::Receiver<Message>) {
                         if first_frame {
                             first_frame = false;
                             bridge::notify(0, "first_frame", "Native UI presented", &[]);
+                        }
+                        // Close guard: once the question resolved (close_tab back to None) and no
+                        // document is left, tell the host to terminate; a cancelled Save As keeps
+                        // the file in front and the window stays up.
+                        if close_pending && fig.ui.close_tab.is_none() {
+                            close_pending = false;
+                            if fig.session.docs.is_empty() {
+                                bridge::notify(0, "close", "", &[]);
+                            }
                         }
                         deadline = Some(Instant::now());
                     }

@@ -116,12 +116,13 @@ rather than ship without them. The browser has no system fonts, so a web build w
 can't draw text.
 `crates/text/build.rs` reads both `fonts/manifest.txt` and `fonts/latin-manifest.txt`, so the pin
 must combine the Latin presentation catalog and the current core UI faces. Required web builds
-validate the emitted Inter Regular/SemiBold and Noto Sans Georgian Regular faces after filtering;
+validate the emitted Figtree Regular/SemiBold, Inter Regular/SemiBold, Noto Sans Georgian Regular and
+Noto Sans Arabic Regular faces after filtering;
 a missing required face, style or asset fails the required web build. Excluded Adobe rows
 are skipped before resolving their asset paths.
 Native builds retain the permitted Latin presentation faces. Source Sans 3 and Source Serif 4
 are filtered on every target under FigCraft's asset policy. The web build keeps its smaller
-allowlist: Inter, Noto Sans Georgian and Archivo SemiBold when supplied. A distribution whose
+allowlist: Figtree (the interface font), Inter, Noto Sans Georgian, Noto Sans Arabic and Archivo SemiBold when supplied. A distribution whose
 users write another script adds the manifest families it needs, comma-separated, with
 `FIGCRAFT_WEB_FONTS` (`FIGCRAFT_WEB_FONTS="Noto Sans Thai" trunk build --release`); a named family
 the build doesn't embed gets a warning, and each one adds its size to the wasm, which must stay
@@ -215,14 +216,16 @@ tar -xzf figcraft-<v>-freebsd-x86_64.tar.gz --strip-components 1 -C /usr/local
 
 `packaging/web/package.sh` runs `trunk build --release` in `apps/figcraft-web` (`Trunk.toml`:
 `public_url = "./"`, output `dist/web`) with `-Zlocation-detail=none` (no file:line in panic
-messages; `RUSTC_BOOTSTRAP=1` for that build only), fails if a `.wasm` exceeds 25 MiB, and zips the site
-with sample `_headers`/`.htaccess` and the hosting guide. The app uses WebGPU with a WebGL2
-fallback; `?webgl` forces WebGL2. 0.1.0: wasm 17.7 MiB raw, 6.7 MiB gzip, 4.4 MiB Brotli.
+messages, `RUSTC_BOOTSTRAP=1` for that build only). In the staging copy, Python 3 compresses
+the module with gzip and updates the preload, integrity digest and startup code. The packaged
+page streams the decompressed response to wasm-bindgen. Packaging fails if any staged file
+exceeds 25 MiB. The ZIP includes sample `_headers`/`.htaccess` and the hosting guide. The app
+uses WebGPU with a WebGL2 fallback. Use `?webgl` to force WebGL2.
 `apps/figcraft-web/.cargo/config.toml` builds it with wasm SIMD (`+simd128`), which keeps the
-glyph rasterizer's scalar fallback out of the module. A plain `trunk build --release` lacks the
-location flag and is over the gate: use it for local testing, and `package.sh` for any site you deploy.
+glyph rasterizer's scalar fallback out of the module. Use `dist/web` for local tests. Deploy
+the site from the ZIP. Run `packaging/web/package.sh --skip-build` to repackage the same output.
 
-The wasm is built with the size-optimised `web-release` Cargo profile (`opt-level = "s"`, fat
+The wasm is built with the size-optimised `web-release` Cargo profile (`opt-level = "z"`, fat
 LTO, one codegen unit; `data-cargo-profile` in `apps/figcraft-web/index.html`) and then
 `wasm-opt -Oz`, which needs the wasm features rustc emits by default passed explicitly
 (`data-wasm-opt-params`). Sizes: 0.2.0 21.1 MiB and 0.3.0 25.8 MiB (failed the gate; the plugin
@@ -242,10 +245,21 @@ adds the repo to the org's Default runner group so `macos-15-xlarge` can pick up
 
 ## Checks
 
-- `.github/workflows/ci.yml` (started by hand: `gh workflow run ci.yml --ref <branch>`; Linux
-  only): fmt, clippy `-D warnings`, tests, layering, asset attribution, wasm32 check. No macOS in
-  CI (playbook).
-- `.github/workflows/packaging-lint.yml` (started by hand for changes to `packaging/` or
-  workflows): actionlint, shellcheck, the AppRun test, a PowerShell parse, the MSI icon check,
-  the FreeBSD dry run, a grep for other products' names, xmllint, `desktop-file-validate`,
-  `appstreamcli validate` and the Flatpak manifest agreement check.
+- `.github/workflows/ci.yml` (PRs and `main`, Linux only): fmt, clippy `-D warnings`, tests,
+  layering, asset attribution, wasm32 check. No macOS in CI (playbook).
+- `.github/workflows/packaging-lint.yml` (changes to `packaging/` or workflows): actionlint,
+  shellcheck, the AppRun test, a PowerShell parse, the MSI icon check, the FreeBSD dry run, a
+  grep for other products' names, xmllint, `desktop-file-validate`, `appstreamcli validate` and
+  the Flatpak manifest agreement check.
+
+## Flatpak OCI images
+
+The release run builds and signs the Flatpak OCI images but pushes no registry tag
+(`stage-flatpak-oci: true`, storytold/craft-common-actions#536). Publishing the draft starts the
+Release workflow's `flatpak-oci` job, which pushes the staged images to
+`ghcr.io/storytold/figcraft` (`<version>-<arch>` and, for a stable version, `stable-<arch>`), so
+nothing reaches Flatpak users while the release is a draft. Publish in the GitHub UI or with `gh`
+as yourself: a release published with the workflow's `GITHUB_TOKEN` fires no `release` event. If
+the job fails, rerun it, or run the Release workflow by hand on `release` with `flatpak-oci-tag`
+set to the tag (`v1.2.3`). The staged images expire with the run's artifacts (90 days by default),
+so publish before then, or push to `release` again to rebuild the draft.

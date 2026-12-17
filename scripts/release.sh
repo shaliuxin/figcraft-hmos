@@ -49,11 +49,11 @@ MD5=$(md5sum "$UNSIGNED" | awk '{print $1}')
 NOTES="FigCraft ${VER} 鸿蒙 (HarmonyOS NEXT) 移植版。
 
 storytold 的 Figma 式矢量设计工具（egui 0.37 + egui-wgpu + wgpu 30.0.1，storytold/egui
-fork rev 6d518fc；winit fork rev a517b38；craft-libs rev ea9407b）移植到鸿蒙，Rust 内核
+fork rev c4550042；winit fork rev 3fd7ae64；craft-libs rev 6086036b）移植到鸿蒙，Rust 内核
 经 C++ N-API 桥接到 ArkTS UI，wgpu GLES 直接绘制，手机 / 平板 / PC 通用。
 
 - versionName: ${VER}
-- versionCode: 2000
+- versionCode: 2100
 - bundleName: \`io.github.shaliuxin.figcraft.hmos\`
 - 架构: arm64-v8a + x86_64
 - 文件: \`${APP}-${VER}-unsigned.hap\`

@@ -57,5 +57,8 @@ upstream/plugins/target/
 /_tree_*.json
 /_up*.tar.gz
 /_up*_extract/
+/_up*_hold/
+/_v0*/
+/_new_files.txt
 # Cargo.lock backups (version-suffixed, not matched by *.bak)
 Cargo.lock.bak.*

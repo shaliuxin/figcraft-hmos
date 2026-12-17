@@ -3,7 +3,7 @@ resolver = "3"
 
 [package]
 name = "figcraft-hmos"
-version = "0.20.0"
+version = "0.21.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
@@ -26,22 +26,33 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [patch.crates-io]
-ecolor = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-emath = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-epaint = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui_extras = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-eframe = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "6121fec2a54fbbb50246b27a59cfcb818e6921f9" }
-winit = { git = "https://github.com/storytold/winit.git", rev = "0dfcec0eb62fda5904137a63a6dd0c3d83295f45" }
-krilla = { git = "https://github.com/storytold/craft-libs", rev = "d45308b704a4c60e3538c38294b911ba6fa514f0" }
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui-winit = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui_glow = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui_extras = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+winit = { git = "https://github.com/storytold/winit.git", rev = "3fd7ae64762f82a73b78bd24f453f82c4291067d" }
+
+# craft-libs' vendored krilla 0.8.2: decoded PNGs are capped at 1 GiB and reserved fallibly, and a
+# panic while drawing unwinds without aborting.
+krilla = { git = "https://github.com/storytold/craft-libs", rev = "6086036ba1adcaca4dc460da2810a870b02a837a" }
+# craft-libs' vendored PDF renderer and the rasteriser it draws with, which craft-pdf's `raster`
+# feature is built against (the PDF export's tests render their files back with it).
+hayro = { git = "https://github.com/storytold/craft-libs", rev = "6086036ba1adcaca4dc460da2810a870b02a837a" }
+hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "6086036ba1adcaca4dc460da2810a870b02a837a" }
+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "6086036ba1adcaca4dc460da2810a870b02a837a" }
+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "6086036ba1adcaca4dc460da2810a870b02a837a" }
+vello_cpu = { git = "https://github.com/storytold/craft-libs", rev = "6086036ba1adcaca4dc460da2810a870b02a837a" }
+vello_common = { git = "https://github.com/storytold/craft-libs", rev = "6086036ba1adcaca4dc460da2810a870b02a837a" }
 wgpu-hal = { path = "../../third_party" }
 
 [profile.dev]
