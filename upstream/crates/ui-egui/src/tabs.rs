@@ -126,7 +126,10 @@ pub fn tab_bar(app: &mut FigApp, ui: &mut Ui) {
         let flip = |r: Rect| crate::widgets::flip_rect(rtl, rect, r);
         let fx = |x: f32| crate::widgets::flip_x(rtl, rect, x);
         let inset = if app.ui.title_bar == TitleBar::Inset { 68.0 } else { 0.0 };
-        let (start_w, end_w) = if rtl { (buttons_w, left_w + inset) } else { (left_w + inset, buttons_w) };
+        // The host may draw its caption buttons over the bar's end (HarmonyOS overlays them
+        // at the right); the strip keeps that room so our own buttons sit beside them.
+        let reserve = app.ui.title_right_reserve;
+        let (start_w, end_w) = if rtl { (buttons_w + reserve, left_w + inset) } else { (left_w + inset, buttons_w + reserve) };
         let mut x = rect.min.x + start_w + 8.0;
         x += home_tab(app, ui, &t, x, rect);
         // How far the first file tab is from the strip's start edge: a tab dragged off the strip

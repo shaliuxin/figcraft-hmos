@@ -397,6 +397,11 @@ fn worker(config: Config, rx: mpsc::Receiver<Message>) {
     // `close_pending` remembers the host asked to quit, and the host is only notified to
     // terminate once the question resolved and no document is left.
     let mut close_pending = false;
+    // HarmonyOS draws the window caption buttons (minimize / maximize / close) over the
+    // top-right of our surface. The ArkTS host measures that rectangle and sends it as a
+    // `titlebar` input in physical pixels; keep it here and hand the editor the room to
+    // leave at the tab strip's end every frame (the UI zoom can change between frames).
+    let mut titlebar_right_px: f32 = 0.0;
 
     loop {
         let wait = deadline.map(|d| d.saturating_duration_since(Instant::now()));
@@ -467,6 +472,8 @@ fn worker(config: Config, rx: mpsc::Receiver<Message>) {
                     Message::Input(value) => {
                         if value.kind == "system_theme" {
                             appearance = appearance::Appearance::from_token(&value.text);
+                        } else if value.kind == "titlebar" {
+                            titlebar_right_px = value.dx;
                         } else {
                             input.apply(&value, config.scale, &mut events);
                         }
@@ -527,6 +534,9 @@ fn worker(config: Config, rx: mpsc::Receiver<Message>) {
                         // p lands at p·scale points — a severe, uniform offset.
                         let ppp = config.scale * ctx.zoom_factor();
                         let size = egui::vec2(w as f32 / ppp, h as f32 / ppp);
+                        // Room for the host caption buttons: the editor keeps this much at
+                        // the tab strip's end so its own buttons sit beside them, not under.
+                        fig.ui.title_right_reserve = titlebar_right_px / ppp;
                         let mut raw = egui::RawInput {
                             screen_rect: Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), size)),
                             time: Some(started.elapsed().as_secs_f64()),

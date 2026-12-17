@@ -62,3 +62,7 @@ upstream/plugins/target/
 /_new_files.txt
 # Cargo.lock backups (version-suffixed, not matched by *.bak)
 Cargo.lock.bak.*
+
+# Test screenshots (device verification evidence)
+/_*.png
+/_*.jpeg

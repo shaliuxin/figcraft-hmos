@@ -783,6 +783,9 @@ pub struct UiState {
     pub home_view: home::Home,
     /// How the window's title bar is drawn (the desktop app sets it when it opens the window).
     pub title_bar: TitleBar,
+    /// The room (in points) the host draws its own caption buttons in at the bar's end
+    /// (HarmonyOS overlays them on the surface); the tab strip keeps this much free there.
+    pub title_right_reserve: f32,
     /// The window buttons of a [`TitleBar::Custom`] bar: their look and the desktop's order of them.
     pub captions: craft_window::policy::Captions,
     /// Every icon on one screen, for reviewing the set (control channel `ui.set {iconGallery}`).
@@ -1060,6 +1063,7 @@ impl Default for UiState {
             home: false,
             home_view: home::Home::default(),
             title_bar: TitleBar::Native,
+            title_right_reserve: 0.0,
             captions: craft_window::policy::Captions {
                 family: craft_window::policy::CaptionFamily::Windows,
                 layout: craft_window::Layout::default(),
